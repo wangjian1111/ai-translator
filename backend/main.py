@@ -12,4 +12,4 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(translate_router)
-app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")
+app.mount("/", StaticFiles(directory="..", html=True), name="static")
