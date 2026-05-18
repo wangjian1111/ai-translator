@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 翻译</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --card-bg: #ffffff;
+    --text: #2c2416;
+    --text-secondary: #8c7b6b;
+    --border: #e0d5c5;
+    --accent: #c5743c;
+    --accent-hover: #a85d2a;
+    --focus-ring: #c5743c40;
+    --error: #b5343a;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 2px 4px rgba(0,0,0,0.04), 0 12px 40px rgba(0,0,0,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', 'Noto Serif SC', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(197, 116, 60, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 70%, rgba(140, 123, 107, 0.05) 0%, transparent 50%);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+  }
+
+  .header .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #c5743c, #a05c2e);
+    color: #fff;
+    font-size: 24px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(197, 116, 60, 0.25);
+    transition: transform 0.3s ease;
+  }
+
+  .header .icon:hover {
+    transform: scale(1.06) rotate(-4deg);
+  }
+
+  .header h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  /* Input Card */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .card:focus-within {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .card-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+    background: #fdfbf7;
+    resize: vertical;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    outline: none;
+  }
+
+  textarea::placeholder {
+    color: #c4b8a9;
+  }
+
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  /* Controls Row */
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .select-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  select {
+    width: 100%;
+    padding: 11px 36px 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    background: #fdfbf7;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .select-wrapper::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--text-secondary);
+    pointer-events: none;
+  }
+
+  /* Button */
+  .btn {
+    padding: 11px 28px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #c5743c, #b06030);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(197, 116, 60, 0.25);
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #d07d44, #ba6434);
+    box-shadow: 0 4px 16px rgba(197, 116, 60, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 1px 4px rgba(197, 116, 60, 0.2);
+  }
+
+  .btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .btn.loading {
+    pointer-events: none;
+  }
+
+  .btn.loading::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    animation: shimmer 1.2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* Result Area */
+  .result-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border);
+    min-height: 80px;
+    transition: all 0.35s ease;
+  }
+
+  .result-placeholder {
+    color: #d0c7bb;
+    font-size: 14px;
+    text-align: center;
+    user-select: none;
+  }
+
+  .result-content {
+    font-family: 'Inter', 'Noto Serif SC', sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--text);
+    word-break: break-word;
+    animation: fadeSlideIn 0.35s ease;
+  }
+
+  .result-error {
+    color: var(--error);
+    font-size: 14px;
+    animation: fadeSlideIn 0.35s ease;
+  }
+
+  .result-loading {
+    color: var(--text-secondary);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .result-loading .dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .result-loading .dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: dotPulse 1.4s infinite ease-in-out;
+  }
+
+  .result-loading .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .result-loading .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotPulse {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Footer hint */
+  .footer-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #c4b8a9;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header class="header">
+    <div class="icon">叠</div>
+    <h1>AI 翻译</h1>
+    <p>精准 &middot; 自然 &middot; 多风格</p>
+  </header>
+
+  <div class="card">
+    <label class="card-label" for="inputText">输入内容</label>
+    <textarea
+      id="inputText"
+      placeholder="输入待翻译的文本，支持中英互译..."
+      autofocus
+    ></textarea>
+    <div class="controls">
+      <div class="select-wrapper">
+        <select id="styleSelect">
+          <option value="normal">标准</option>
+          <option value="formal">正式</option>
+          <option value="casual">口语</option>
+        </select>
+      </div>
+      <button class="btn" id="translateBtn">翻译</button>
+    </div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <span class="result-placeholder" id="resultPlaceholder">翻译结果将在这里显示</span>
+  </div>
+
+  <p class="footer-hint">Powered by Tongyi Qwen</p>
+</div>
+
+<script>
+  const btn = document.getElementById('translateBtn');
+  const input = document.getElementById('inputText');
+  const styleSelect = document.getElementById('styleSelect');
+  const resultCard = document.getElementById('resultCard');
+  const placeholder = document.getElementById('resultPlaceholder');
+  const API_BASE = 'http://localhost:8000';
+
+  btn.addEventListener('click', async () => {
+    const text = input.value.trim();
+    if (!text) {
+      showError('请输入要翻译的内容');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_BASE}/api/translate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, style: styleSelect.value })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.detail || `请求失败 (${response.status})`);
+      }
+
+      const data = await response.json();
+      showResult(data.translated_text);
+    } catch (err) {
+      showError('翻译失败：' + err.message);
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  // 回车键快捷翻译
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!btn.disabled) btn.click();
+    }
+  });
+
+  function setLoading(loading) {
+    btn.disabled = loading;
+    if (loading) {
+      btn.innerText = '翻译中...';
+      btn.classList.add('loading');
+      placeholder.remove();
+      resultCard.innerHTML = `
+        <div class="result-loading">
+          正在翻译
+          <span class="dots"><span></span><span></span><span></span></span>
+        </div>
+      `;
+    } else {
+      btn.innerText = '翻译';
+      btn.classList.remove('loading');
+    }
+  }
+
+  function showResult(text) {
+    resultCard.innerHTML = `<div class="result-content">${escapeHtml(text)}</div>`;
+  }
+
+  function showError(msg) {
+    resultCard.innerHTML = `<div class="result-error">${escapeHtml(msg)}</div>`;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+</script>
+
+</body>
+</html>
