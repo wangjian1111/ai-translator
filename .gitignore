@@ -21,3 +21,9 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Wrangler
+.wrangler/
+
+# Claude
+.claude/settings.local.json
